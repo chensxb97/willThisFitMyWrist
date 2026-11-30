@@ -4,10 +4,21 @@ const BASE = import.meta.env.BASE_URL;
 let landmarkerPromise = null;
 let videoLandmarkerPromise = null;
 
+let modelBufferPromise = null;
+// Hosts that only serve web file types get the model as base64 text (see `VITE_EMBED`).
+function modelSource() {
+  if (import.meta.env.VITE_EMBED !== '1') return { modelAssetPath: `${BASE}models/hand_landmarker.task` };
+  modelBufferPromise ||= fetch(`${BASE}models/hand_landmarker.b64.txt`)
+    .then((r) => r.text())
+    .then((t) => Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)));
+  return modelBufferPromise.then((buf) => ({ modelAssetBuffer: buf }));
+}
+
 async function createLandmarker(runningMode) {
   const fileset = await FilesetResolver.forVisionTasks(`${BASE}mediapipe`);
+  const model = await modelSource();
   const opts = (delegate) => ({
-    baseOptions: { modelAssetPath: `${BASE}models/hand_landmarker.task`, delegate },
+    baseOptions: { ...model, delegate },
     runningMode, numHands: 1,
     minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4,
   });

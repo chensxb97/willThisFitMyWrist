@@ -257,6 +257,10 @@ $('#liveSwitch').addEventListener('click', async () => {
 $('#liveFlip').addEventListener('click', () => { liveView.flip = !liveView.flip; });
 
 // ------------------------------------------------------------------ boot
+// Embedded builds (e.g. a sandboxed preview) can't use the camera or start downloads.
+if (import.meta.env.VITE_EMBED === '1') {
+  $$('[data-webcam], [data-download], [data-tab="live"]').forEach((el) => { el.hidden = true; });
+}
 syncCustomInputs();
 updateAll();
 selectTab('3d');
