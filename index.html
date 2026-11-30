@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Will this fit my wrist?</title>
+  <meta name="description" content="Preview how a watch will look on your wrist using photos of your own wrist." />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="11" y="1" width="10" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="11" y="23" width="10" height="8" rx="2" fill="currentColor" opacity=".55"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 10v6l4 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      <div>
+        <h1>Will this fit my wrist?</h1>
+        <p>Snap your wrist, pick a watch, see it on you.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls">
+      <section>
+        <h2><span class="step">1</span> Your wrist</h2>
+        <div class="seg" role="radiogroup" aria-label="Which wrist">
+          <button type="button" data-wrist="left" class="on" aria-pressed="true">Left wrist</button>
+          <button type="button" data-wrist="right" aria-pressed="false">Right wrist</button>
+        </div>
+
+        <div class="shots">
+          <div class="shot" data-kind="top">
+            <div class="thumb"><div class="ph">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 58V34l-6-10c-2-3 2-6 4-3l6 8V10c0-3 4-3 4 0v16-20c0-3 4-3 4 0v20-18c0-3 4-3 4 0v18-14c0-3 4-3 4 0v26c0 6-2 10-4 14v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+              <span>Top view</span>
+            </div></div>
+            <div class="shot-body">
+              <strong>Top</strong>
+              <small>Back of the hand to the camera, fingers straight, plain background.</small>
+              <div class="shot-actions">
+                <label class="btn small">Photo<input type="file" accept="image/*" capture="environment" hidden /></label>
+                <button type="button" class="btn small ghost" data-webcam>Webcam</button>
+              </div>
+              <div class="shot-status" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="shot" data-kind="side">
+            <div class="thumb"><div class="ph">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 36h26l10-6h14c3 0 3 4 0 4H44l-2 2h16c3 0 3 4 0 4H40c-4 4-8 6-12 6H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+              <span>Side view</span>
+            </div></div>
+            <div class="shot-body">
+              <strong>Side <em>(optional)</em></strong>
+              <small>Forearm flat, palm down, camera level with the thumb side.</small>
+              <div class="shot-actions">
+                <label class="btn small">Photo<input type="file" accept="image/*" capture="environment" hidden /></label>
+                <button type="button" class="btn small ghost" data-webcam>Webcam</button>
+              </div>
+              <div class="shot-status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dims">
+          <label>Width <span><input id="dimWidth" type="number" step="0.5" min="35" max="100" /> mm</span></label>
+          <label>Thickness <span><input id="dimThick" type="number" step="0.5" min="25" max="80" /> mm</span></label>
+          <label>Circumference <span><input id="dimCirc" type="number" step="0.5" min="110" max="260" /> mm</span></label>
+        </div>
+        <p class="hint" id="dimHint">No photos yet: using an average wrist. Add photos, or type in your measurements.</p>
+      </section>
+
+      <section>
+        <h2><span class="step">2</span> Watch</h2>
+        <select id="watchSelect" aria-label="Watch"></select>
+        <div class="specs" id="specs"></div>
+        <div class="custom" id="custom" hidden>
+          <label>Shape <select data-k="shape"><option value="round">Round</option><option value="rect">Rectangular</option></select></label>
+          <label>Case width <input data-k="diameter" type="number" step="0.5" /></label>
+          <label data-rect>Case length <input data-k="length" type="number" step="0.5" /></label>
+          <label>Lug-to-lug <input data-k="lugToLug" type="number" step="0.5" /></label>
+          <label>Thickness <input data-k="thickness" type="number" step="0.1" /></label>
+          <label>Lug width <input data-k="lugWidth" type="number" step="1" /></label>
+          <label>Dial <input data-k="dial" type="color" /></label>
+          <label>Case <select data-k="caseColor"><option value="steel">Steel</option><option value="titanium">Titanium</option><option value="gold">Gold</option><option value="black">Black</option></select></label>
+          <label>Strap <select data-k="strap"><option value="leather">Leather</option><option value="bracelet">Bracelet</option><option value="rubber">Rubber</option></select></label>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="step">3</span> Fit</h2>
+        <div class="fit" id="fit"></div>
+      </section>
+    </aside>
+
+    <section class="panel viewer">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="3d" class="on">3D</button>
+        <button role="tab" data-tab="top">Top photo</button>
+        <button role="tab" data-tab="side">Side photo</button>
+        <button role="tab" data-tab="live">Live camera</button>
+      </nav>
+
+      <div class="tabpanel" data-panel="3d">
+        <div class="three-wrap" id="threeRoot"></div>
+        <div class="toolbar">
+          <span>Drag to rotate · scroll to zoom</span>
+          <div class="spacer"></div>
+          <button class="btn small ghost" data-preset="wearer">Wearer</button>
+          <button class="btn small ghost" data-preset="top">Top</button>
+          <button class="btn small ghost" data-preset="side">Side</button>
+          <button class="btn small ghost" data-preset="edge">Other side</button>
+        </div>
+      </div>
+
+      <div class="tabpanel" data-panel="top" hidden>
+        <div class="photo-root" id="topRoot"></div>
+        <div class="empty" data-empty="top">Add a top-view photo of your wrist to preview the watch on it.</div>
+        <div class="toolbar" data-needs="top" hidden>
+          <label class="check"><input type="checkbox" data-adjust="top" /> Adjust wrist edges</label>
+          <div class="spacer"></div>
+          <button class="btn small ghost" data-download="top">Save image</button>
+        </div>
+      </div>
+
+      <div class="tabpanel" data-panel="side" hidden>
+        <div class="photo-root" id="sideRoot"></div>
+        <div class="empty" data-empty="side">Add a side-view photo to see how tall the watch sits on your wrist.</div>
+        <div class="toolbar" data-needs="side" hidden>
+          <label class="check"><input type="checkbox" data-adjust="side" /> Adjust wrist edges</label>
+          <button class="btn small ghost" id="flipDorsal">Flip back/palm side</button>
+          <div class="spacer"></div>
+          <button class="btn small ghost" data-download="side">Save image</button>
+        </div>
+      </div>
+
+      <div class="tabpanel" data-panel="live" hidden>
+        <div class="live-root" id="liveRoot"><div class="live-status" id="liveStatus" hidden></div></div>
+        <div class="toolbar">
+          <button class="btn small" id="liveStart">Start camera</button>
+          <button class="btn small ghost" id="liveSwitch">Switch camera</button>
+          <button class="btn small ghost" id="liveFlip">Flip watch</button>
+          <div class="spacer"></div>
+          <span>Uses your measured wrist size</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="camDialog">
+    <div class="cam-wrap"><video id="camVideo" playsinline muted></video><div class="countdown" id="countdown"></div></div>
+    <div class="toolbar">
+      <span id="camHint"></span>
+      <div class="spacer"></div>
+      <button class="btn small ghost" id="camCancel">Cancel</button>
+      <button class="btn small" id="camSnap">Capture in 3 s</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
