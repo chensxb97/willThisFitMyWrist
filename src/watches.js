@@ -51,6 +51,36 @@ export const WATCHES = [
     caseColor: 'steel', dial: '#141414', bezel: '#cfcfcf', bezelStyle: 'plain', strap: 'leather', strapColor: '#5a3a22', indices: 'numerals',
   },
   {
+    id: 'bb54', name: 'Tudor Black Bay 54 Black (37mm)', shape: 'round',
+    diameter: 37, lugToLug: 46, thickness: 11.24, lugWidth: 20,
+    caseColor: 'steel', dial: '#141416', bezel: '#151517', bezelStyle: 'dive', strap: 'bracelet', indices: 'dots',
+  },
+  {
+    id: 'pelagos39', name: 'Tudor Pelagos 39', shape: 'round',
+    diameter: 39, lugToLug: 47, thickness: 11.8, lugWidth: 21,
+    caseColor: 'titanium', dial: '#121314', bezel: '#141516', bezelStyle: 'dive', strap: 'bracelet', indices: 'dots',
+  },
+  {
+    id: 'sinn556i', name: 'Sinn 556 I', shape: 'round',
+    diameter: 38.5, lugToLug: 45.5, thickness: 11, lugWidth: 20,
+    caseColor: 'steel', dial: '#131415', bezel: null, strap: 'bracelet', indices: 'batons',
+  },
+  {
+    id: 'gmt-batman', name: 'Rolex GMT-Master II "Batman" (126710BLNR)', shape: 'round',
+    diameter: 40, lugToLug: 48, thickness: 12.1, lugWidth: 20,
+    caseColor: 'steel', dial: '#111214', bezel: '#1d3f8f', bezel2: '#121314', bezelStyle: 'gmt', strap: 'bracelet', indices: 'dots', gmtHand: '#2f9e5b',
+  },
+  {
+    id: 'ranger36', name: 'Tudor Ranger 36 Beige (Dune White)', shape: 'round',
+    diameter: 36, lugToLug: 44, thickness: 11, lugWidth: 19,
+    caseColor: 'steel', dial: '#c9b48c', bezel: null, strap: 'bracelet', indices: 'explorer',
+  },
+  {
+    id: 'c63-gmt-white', name: 'Christopher Ward C63 Sealander GMT 39 White', shape: 'round',
+    diameter: 39, lugToLug: 45.8, thickness: 11.85, lugWidth: 20,
+    caseColor: 'steel', dial: '#f1f1ee', bezel: null, strap: 'bracelet', indices: 'batons', gmtHand: '#e5702a',
+  },
+  {
     id: 'casio-f91w', name: 'Casio F-91W', shape: 'rect',
     diameter: 35.2, length: 30, lugToLug: 38.2, thickness: 8.5, lugWidth: 18,
     caseColor: 'black', dial: '#a9b39a', bezel: null, strap: 'rubber', strapColor: '#1b1b1b', indices: 'digital',

@@ -88,7 +88,13 @@ function drawDial(watch, aspect) {
       else if (h % 3 === 0) { g.beginPath(); g.rect(-16, -46, 32, 92); }
       else { g.beginPath(); g.arc(0, 0, 28, 0, Math.PI * 2); }
       g.fill(); g.stroke();
-    } else if (watch.indices === 'batons') {
+    } else if (watch.indices === 'explorer' && h % 3 === 0) {
+      g.rotate(-a);
+      g.fillStyle = lume; g.strokeStyle = shade(watch.dial, -0.35); g.lineWidth = 5;
+      g.font = '700 118px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const t = String(h === 0 ? 12 : h);
+      g.strokeText(t, 0, 0); g.fillText(t, 0, 0);
+    } else if (watch.indices === 'batons' || watch.indices === 'explorer') {
       g.beginPath(); g.rect(-9, -48, 18, h === 0 ? 110 : 96); g.fill(); g.stroke();
       if (h === 0) { g.beginPath(); g.rect(-30, -48, 18, 110); g.rect(12, -48, 18, 110); g.fill(); g.stroke(); }
     } else if (watch.indices === 'numerals' || watch.indices === 'roman') {
@@ -133,6 +139,14 @@ function drawDial(watch, aspect) {
     g.restore();
   };
   const handColor = light ? '#22252b' : '#e9ece4';
+  if (watch.gmtHand) {
+    g.save(); g.translate(cx, cy); g.rotate(0.62 * Math.PI * 2);
+    g.fillStyle = watch.gmtHand; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2;
+    g.fillRect(-4, -handLen * 0.8, 8, handLen * 0.9);
+    g.beginPath(); g.moveTo(0, -handLen * 0.93); g.lineTo(-26, -handLen * 0.78); g.lineTo(26, -handLen * 0.78); g.closePath();
+    g.fill(); g.stroke();
+    g.restore();
+  }
   hand((10.15 / 12) * Math.PI * 2, handLen * 0.52, 30, handColor);
   hand((9.5 / 60) * Math.PI * 2, handLen * 0.8, 22, handColor);
   hand((30 / 60) * Math.PI * 2, handLen * 0.86, 6, watch.indices === 'dots' ? '#d9d9d9' : '#c23b2a', 0.22);
@@ -193,7 +207,24 @@ function drawBezel(watch, innerFrac) {
   const ink = light ? '#25272c' : '#f1f1ec';
   const r0 = R * innerFrac, r1 = R;
   const mid = (r0 + r1) / 2;
-  if (watch.bezelStyle === 'dive') {
+  if (watch.bezelStyle === 'gmt') {
+    // Upper half in `bezel`, lower half in `bezel2`, 24-hour scale.
+    g.fillStyle = watch.bezel2 || base;
+    g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, 0, Math.PI); g.closePath(); g.fill();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = '#e9e6dc';
+      if (i === 0) {
+        g.beginPath(); g.moveTo(0, -r0 - (r1 - r0) * 0.12); g.lineTo(-(r1 - r0) * 0.3, -r1 + (r1 - r0) * 0.12); g.lineTo((r1 - r0) * 0.3, -r1 + (r1 - r0) * 0.12); g.fill();
+      } else if (i % 2 === 0) {
+        g.font = `700 ${(r1 - r0) * 0.5}px Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(i), 0, -mid);
+      } else {
+        g.fillRect(-5, -mid - (r1 - r0) * 0.12, 10, (r1 - r0) * 0.24);
+      }
+      g.restore();
+    }
+  } else if (watch.bezelStyle === 'dive') {
     for (let i = 0; i < 60; i++) {
       const a = (i / 60) * Math.PI * 2;
       g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = ink;
