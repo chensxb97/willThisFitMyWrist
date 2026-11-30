@@ -4,7 +4,6 @@ import { handFromWorld } from './handModel.js';
 import { fileToCanvas, getImageLandmarker, extractHand, measureWrist, wristFrame } from './analysis.js';
 import { PhotoView, ThreeDView, LiveView } from './views.js';
 import { assessFit } from './fit.js';
-import { cropWatchPhoto } from './watchPhoto.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,7 +18,6 @@ const state = {
   circTarget: null,
   ratio: null,
   handMode: 'generic',
-  facePhotos: {}, // watch id → { texture, thumb }
   unit: 'cm',
   skin: null,
   tab: '3d',
@@ -86,48 +84,8 @@ function handModel(dims) {
 }
 
 function currentWatch() {
-  const w = state.watch.id === 'custom' ? state.custom : state.watch;
-  const photo = state.facePhotos[w.id];
-  return photo ? { ...w, facePhoto: photo.texture } : w;
+  return state.watch.id === 'custom' ? state.custom : state.watch;
 }
-
-function syncWatchPhoto() {
-  const w = state.watch.id === 'custom' ? state.custom : state.watch;
-  const photo = state.facePhotos[w.id];
-  const thumb = $('#wpThumb');
-  thumb.hidden = !photo;
-  thumb.replaceChildren(...(photo ? [photo.thumb] : []));
-  $('#wpRemove').hidden = !photo;
-  $('#wpAdd').firstChild.textContent = photo ? 'Change photo' : 'Add photo';
-  $('#wpHint').textContent = photo
-    ? `Shown on the ${w.name.replace('…', '')}. Sizes still come from its specs.`
-    : "Shoot the dial straight on. You'll line it up with the case outline.";
-}
-
-$('#wpInput').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  const w = state.watch.id === 'custom' ? state.custom : state.watch;
-  try {
-    const res = await cropWatchPhoto(file, w);
-    if (!res) return;
-    state.facePhotos[w.id]?.texture.dispose();
-    state.facePhotos[w.id] = res;
-    syncWatchPhoto();
-    updateAll();
-  } catch (err) {
-    console.error(err);
-    $('#wpHint').textContent = 'Could not open that image. Try a JPEG or PNG.';
-  }
-});
-$('#wpRemove').addEventListener('click', () => {
-  const w = state.watch.id === 'custom' ? state.custom : state.watch;
-  state.facePhotos[w.id]?.texture.dispose();
-  delete state.facePhotos[w.id];
-  syncWatchPhoto();
-  updateAll();
-});
 
 // ------------------------------------------------------------------ update loop
 let pending = false;
@@ -178,6 +136,9 @@ function renderFit(watch, dims) {
   const f = assessFit(watch, dims.width, dims.thickness);
   const mark = { ok: '✓', over: '↑ too big', under: '↓ too small' };
   const fmt = (v) => `${+v.toFixed(2)} mm`;
+  const [lo, hi] = f.ideal.lugToLug;
+  $('#fitBadge').className = `fit-badge ${f.tone}`;
+  $('#fitBadge').innerHTML = `<b>${f.verdict}</b><span>Lug-to-lug ${watch.lugToLug} mm · ideal ${lo.toFixed(1)}–${hi.toFixed(1)} mm</span>`;
   $('#fit').innerHTML = `
     <div class="verdict ${f.tone}">${f.verdict}</div>
     <div class="meter" role="img" aria-label="${f.verdict}: lug-to-lug ${watch.lugToLug} mm">
@@ -346,7 +307,6 @@ sel.addEventListener('change', () => {
   state.watch = [...WATCHES, CUSTOM_DEFAULT].find((w) => w.id === sel.value);
   $('#custom').hidden = state.watch.id !== 'custom';
   syncCustomInputs();
-  syncWatchPhoto();
   updateAll();
 });
 function syncCustomInputs() {
@@ -409,7 +369,6 @@ if (import.meta.env.VITE_EMBED === '1') {
 }
 syncCustomInputs();
 syncHandToggle();
-syncWatchPhoto();
 updateAll();
 selectTab('3d');
 // Warm up the hand model in the background so the first photo is quick.

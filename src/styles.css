@@ -163,7 +163,7 @@ input[type=number], select {
 .fit li { margin: 4px 0; }
 
 .viewer { overflow: hidden; position: sticky; top: 12px; }
-@media (max-width: 860px) { .viewer { position: static; } }
+@media (max-width: 860px) { .viewer { position: relative; top: 0; } }
 .tabs { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px; font: inherit; cursor: pointer; white-space: nowrap; }
 .tabs button.on { background: var(--bg); color: var(--ink); font-weight: 600; }
@@ -198,16 +198,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 .seg.hand-toggle button { padding: 4px 10px; font-size: 12px; }
 .seg button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.watch-photo { display: grid; grid-template-columns: auto 1fr; gap: 12px; margin-top: 12px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; }
-.wp-thumb { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--bg); }
-.wp-thumb canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
-.wp-body { display: grid; gap: 4px; min-width: 0; }
-.wp-body small { color: var(--muted); font-size: 12px; }
-.wp-body em { color: var(--muted); font-style: normal; font-weight: 400; }
-.crop-head { display: grid; gap: 2px; padding: 12px 14px 8px; }
-.crop-head small { color: var(--muted); }
-.crop-wrap { background: #0e0f11; display: grid; place-items: center; }
-.crop-wrap canvas { display: block; max-width: 100%; max-height: 60vh; touch-action: none; cursor: grab; }
-.crop-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 14px 0; }
-.crop-controls label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
-.crop-controls input { width: 100%; accent-color: var(--accent); }
+
+.fit-badge { position: absolute; z-index: 3; top: 62px; left: 12px; display: grid; gap: 1px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); font-size: 12px; color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+.fit-badge b { font-size: 15px; }
+.fit-badge.good b { color: var(--good); }
+.fit-badge.warn b { color: var(--warn); }
+.fit-badge.bad b { color: var(--bad); }

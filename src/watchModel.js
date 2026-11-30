@@ -18,11 +18,6 @@ function crystalMaterial() {
   });
 }
 
-function photoMaterial(tex) {
-  // Photos already contain their own lighting, so keep them mostly unlit.
-  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3 });
-}
-
 function lathe(points, mat, segments = 96) {
   const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments);
   g.computeVertexNormals();
@@ -113,13 +108,6 @@ function buildRoundHead(watch) {
   g.add(dial);
   g.add(lathe([[dialR, dialY], [innerR, topY]], new THREE.MeshStandardMaterial({ color: watch.dial, roughness: 0.6 })));
 
-  // A photo of the real watch, cropped to the case outline, replaces the drawn dial and bezel.
-  if (watch.facePhoto) {
-    const face = new THREE.Mesh(new THREE.CircleGeometry(R * 0.985, 96), photoMaterial(watch.facePhoto));
-    faceUp(face).position.y = topY + 0.05;
-    g.add(face);
-  }
-
   // Domed crystal.
   const dh = Math.max(0.4, 0.05 * h);
   const Rs = (innerR * innerR + dh * dh) / (2 * dh);
@@ -192,11 +180,6 @@ function buildRectHead(watch) {
   const dial = new THREE.Mesh(new THREE.PlaneGeometry(faceW, faceL), new THREE.MeshStandardMaterial({ map: makeDialTexture(watch, faceW / faceL), roughness: 0.5 }));
   faceUp(dial).position.y = topY + 0.02;
   g.add(dial);
-  if (watch.facePhoto) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(W - 2 * bevel, Lc - 2 * bevel), photoMaterial(watch.facePhoto));
-    faceUp(face).position.y = topY + 0.05;
-    g.add(face);
-  }
   const glassShape = roundedRect(faceW + 1, faceL + 1, Math.max(0.5, rad * 0.7));
   const glass = new THREE.Mesh(new THREE.ExtrudeGeometry(glassShape, { depth: h * 0.2, bevelEnabled: true, bevelSize: 0.6, bevelThickness: 0.6, bevelSegments: 4 }), crystalMaterial());
   glass.rotation.x = -Math.PI / 2; glass.position.y = topY;

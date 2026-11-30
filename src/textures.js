@@ -29,7 +29,7 @@ const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 
  */
 const cache = new Map();
 function cached(kind, watch, extra, fn) {
-  const k = kind + JSON.stringify(watch, (key, v) => (key === 'facePhoto' ? undefined : v)) + extra;
+  const k = kind + JSON.stringify(watch) + extra;
   if (!cache.has(k)) cache.set(k, fn());
   return cache.get(k);
 }
