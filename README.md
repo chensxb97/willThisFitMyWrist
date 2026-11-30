@@ -48,3 +48,9 @@ Add an entry to `src/watches.js`. All dimensions are in millimetres:
 ```
 
 Or choose **Custom…** in the app and type the numbers in.
+
+## Wrist size, hand and watch photos
+
+* **Wrist size** is the wrist circumference and it stays fixed. Changing width recalculates thickness, and the other way round, so the circumference doesn't change (circumference = width × f(thickness ÷ width) for the superellipse cross-section).
+* **3D hand**: the 3D view shows a full hand. *Generic hand* is scaled to your wrist. *My hand* is rebuilt from the 21 landmarks in your top photo.
+* **Watch photo**: under *Watch*, add a straight-on photo of the real watch, line the outline up with the case, and turn it so 12 is up. The crop replaces the drawn dial and bezel on that watch.

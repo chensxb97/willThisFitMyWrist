@@ -158,11 +158,11 @@ export class ThreeDView {
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     this.ws = new WristScene(this.renderer, { visibleWrist: true });
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
-    this.camera.position.set(-60, 170, 150);
+    this.camera.position.set(-90, 260, 240);
     this.controls = new OrbitControls(this.camera, this.canvas);
-    this.controls.target.set(0, 10, 0);
+    this.controls.target.set(35, 0, 0);
     this.controls.enableDamping = true;
-    this.controls.minDistance = 80; this.controls.maxDistance = 600;
+    this.controls.minDistance = 80; this.controls.maxDistance = 800;
     this.ws.setLightDir(new THREE.Vector3(-0.4, 1, 0.7));
     this.anim = null;
     new ResizeObserver(() => this.resize()).observe(root);
@@ -177,18 +177,18 @@ export class ThreeDView {
     this.camera.updateProjectionMatrix();
   }
 
-  update(watch, dims, wrist, skin) {
+  update(watch, dims, wrist, skin, hand = null) {
     if (skin) this.ws.setSkinColor(skin);
-    this.ws.update(watch, dims.width, dims.thickness, wrist);
+    this.ws.update(watch, dims.width, dims.thickness, wrist, hand);
   }
 
   preset(name) {
     const t = this.controls.target;
     const pos = {
-      top: [0.01, 260, 0.01],
-      side: [0, 30, 260],
-      wearer: [-60, 170, 150],
-      edge: [0, 40, -260],
+      top: [0.01, 380, 0.01],
+      side: [0, 40, 380],
+      wearer: [-125, 260, 240],
+      edge: [0, 50, -380],
     }[name];
     this.tween(new THREE.Vector3(...pos).add(new THREE.Vector3(t.x, 0, t.z)));
   }

@@ -89,6 +89,17 @@
         <h2><span class="step">2</span> Watch</h2>
         <select id="watchSelect" aria-label="Watch"></select>
         <div class="specs" id="specs"></div>
+        <div class="watch-photo">
+          <div class="wp-thumb" id="wpThumb" hidden></div>
+          <div class="wp-body">
+            <strong>Photo of the real watch <em>(optional)</em></strong>
+            <small id="wpHint">Shoot the dial straight on. You'll line it up with the case outline.</small>
+            <div class="shot-actions">
+              <label class="btn small ghost" id="wpAdd">Add photo<input id="wpInput" type="file" accept="image/*" hidden /></label>
+              <button type="button" class="btn small ghost" id="wpRemove" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
         <div class="custom" id="custom" hidden>
           <label>Shape <select data-k="shape"><option value="round">Round</option><option value="rect">Rectangular</option></select></label>
           <label>Case width <input data-k="diameter" type="number" step="0.5" /></label>
@@ -119,6 +130,10 @@
       <div class="tabpanel" data-panel="3d">
         <div class="three-wrap" id="threeRoot"></div>
         <div class="toolbar">
+          <div class="seg hand-toggle" role="radiogroup" aria-label="Hand model">
+            <button type="button" data-hand="generic" class="on" aria-pressed="true">Generic hand</button>
+            <button type="button" data-hand="mine" aria-pressed="false">My hand</button>
+          </div>
           <span>Drag to rotate · scroll to zoom</span>
           <div class="spacer"></div>
           <button class="btn small ghost" data-preset="wearer">Wearer</button>
@@ -169,6 +184,23 @@
       <div class="spacer"></div>
       <button class="btn small ghost" id="camCancel">Cancel</button>
       <button class="btn small" id="camSnap">Capture in 3 s</button>
+    </div>
+  </dialog>
+
+  <dialog id="photoDialog" aria-labelledby="cropTitle">
+    <div class="crop-head">
+      <strong id="cropTitle">Line up the watch face</strong>
+      <small>Drag to move. Match the outline to the outer edge of the case, then turn it so 12 o'clock points up.</small>
+    </div>
+    <div class="crop-wrap"><canvas id="cropCanvas"></canvas></div>
+    <div class="crop-controls">
+      <label for="cropSize">Size <input id="cropSize" type="range" step="1" /></label>
+      <label for="cropRotate">Rotate <input id="cropRotate" type="range" min="-180" max="180" step="1" value="0" /></label>
+    </div>
+    <div class="toolbar">
+      <div class="spacer"></div>
+      <button class="btn small ghost" id="cropCancel">Cancel</button>
+      <button class="btn small" id="cropApply">Use this photo</button>
     </div>
   </dialog>
 

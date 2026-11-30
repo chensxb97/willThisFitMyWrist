@@ -193,3 +193,21 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 .cam-wrap { position: relative; background: #000; }
 .cam-wrap video { display: block; width: 100%; transform: scaleX(-1); }
 .countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; font-weight: 800; color: #fff; text-shadow: 0 4px 20px rgb(0 0 0 / 0.6); pointer-events: none; }
+
+.seg.hand-toggle { margin: 0; grid-template-columns: auto auto; }
+.seg.hand-toggle button { padding: 4px 10px; font-size: 12px; }
+.seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.watch-photo { display: grid; grid-template-columns: auto 1fr; gap: 12px; margin-top: 12px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; }
+.wp-thumb { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--bg); }
+.wp-thumb canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wp-body { display: grid; gap: 4px; min-width: 0; }
+.wp-body small { color: var(--muted); font-size: 12px; }
+.wp-body em { color: var(--muted); font-style: normal; font-weight: 400; }
+.crop-head { display: grid; gap: 2px; padding: 12px 14px 8px; }
+.crop-head small { color: var(--muted); }
+.crop-wrap { background: #0e0f11; display: grid; place-items: center; }
+.crop-wrap canvas { display: block; max-width: 100%; max-height: 60vh; touch-action: none; cursor: grab; }
+.crop-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 14px 0; }
+.crop-controls label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.crop-controls input { width: 100%; accent-color: var(--accent); }
