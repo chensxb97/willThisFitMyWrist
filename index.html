@@ -60,10 +60,27 @@
           </div>
         </div>
 
+        <div class="wrist-size">
+          <div class="wrist-size-head">
+            <label for="sizeValue">Wrist size <small>(circumference)</small></label>
+            <div class="seg units" role="radiogroup" aria-label="Units">
+              <button type="button" data-unit="cm" class="on" aria-pressed="true">cm</button>
+              <button type="button" data-unit="in" aria-pressed="false">in</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="sizeDown" aria-label="Smaller wrist">−</button>
+            <div class="step-value">
+              <input id="sizeValue" type="number" inputmode="decimal" step="0.5" />
+              <span id="sizeUnit">cm</span>
+            </div>
+            <button type="button" class="step-btn" id="sizeUp" aria-label="Larger wrist">+</button>
+          </div>
+          <div class="size-alt" id="sizeAlt"></div>
+        </div>
         <div class="dims">
           <label>Width <span><input id="dimWidth" type="number" step="0.5" min="35" max="100" /> mm</span></label>
           <label>Thickness <span><input id="dimThick" type="number" step="0.5" min="25" max="80" /> mm</span></label>
-          <label>Circumference <span><input id="dimCirc" type="number" step="0.5" min="110" max="260" /> mm</span></label>
         </div>
         <p class="hint" id="dimHint">No photos yet: using an average wrist. Add photos, or type in your measurements.</p>
       </section>

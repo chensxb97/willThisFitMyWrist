@@ -14,6 +14,7 @@ const state = {
   photos: { top: null, side: null }, // { canvas, m }
   override: { width: null, thickness: null },
   circTarget: null,
+  unit: 'cm',
   skin: null,
   tab: '3d',
 };
@@ -70,13 +71,18 @@ function renderDims(dims) {
   const set = (el, v) => { if (document.activeElement !== el) el.value = v.toFixed(1); };
   set($('#dimWidth'), dims.width);
   set($('#dimThick'), dims.thickness);
-  set($('#dimCirc'), dims.circ);
+  const inch = state.unit === 'in';
+  const sizeEl = $('#sizeValue');
+  if (document.activeElement !== sizeEl) sizeEl.value = inch ? (dims.circ / 25.4).toFixed(2) : (dims.circ / 10).toFixed(1);
+  sizeEl.step = inch ? '0.25' : '0.5';
+  $('#sizeUnit').textContent = inch ? 'in' : 'cm';
+  $('#sizeAlt').textContent = inch ? `${(dims.circ / 10).toFixed(1)} cm` : `${(dims.circ / 25.4).toFixed(2)} in`;
   const hasTop = !!state.photos.top, hasSide = !!state.photos.side;
   let hint;
-  if (!hasTop && !hasSide && state.override.width == null && !state.circTarget) hint = 'No photos yet: using an average wrist. Add photos, or type in your measurements.';
-  else if (state.circTarget) hint = 'Scaled to the circumference you entered: the most accurate option.';
+  if (!hasTop && !hasSide && state.override.width == null && !state.circTarget) hint = 'No photos yet: using an average wrist. Use − and + to set your wrist size, or add photos.';
+  else if (state.circTarget) hint = 'Sized to the wrist circumference you set. Measure with a tape or a strip of paper for the best result.';
   else if (hasTop && !hasSide) hint = 'Thickness is estimated. Add a side photo for a better cross-section.';
-  else hint = 'Scale comes from your hand size, so expect about ±10%. Type your wrist circumference (tape measure) to calibrate.';
+  else hint = 'Scale comes from your hand size, so expect about ±10%. Set your measured wrist size above to calibrate.';
   $('#dimHint').textContent = hint;
 }
 
@@ -89,14 +95,20 @@ function renderSpecs(w) {
 
 function renderFit(watch, dims) {
   const f = assessFit(watch, dims.width, dims.thickness);
-  const pct = Math.min(130, f.coverage * 100);
+  const mark = { ok: '✓', over: '↑ too big', under: '↓ too small' };
+  const fmt = (v) => `${+v.toFixed(2)} mm`;
   $('#fit').innerHTML = `
     <div class="verdict ${f.tone}">${f.verdict}</div>
-    <div class="meter" role="img" aria-label="Lug-to-lug is ${pct.toFixed(0)}% of wrist width">
-      <div class="zone small"></div><div class="zone good"></div><div class="zone warn"></div><div class="zone bad"></div>
-      <div class="needle" style="left:${(pct / 130) * 100}%"></div>
+    <div class="meter" role="img" aria-label="${f.verdict}: lug-to-lug ${watch.lugToLug} mm">
+      <div class="zone z-bad"></div><div class="zone z-warn"></div><div class="zone z-good"></div><div class="zone z-warn"></div><div class="zone z-bad"></div>
+      <div class="needle" style="left:${f.position * 100}%"></div>
     </div>
-    <div class="meter-labels"><span>small</span><span>ideal</span><span>limit</span><span>overhang</span></div>
+    <div class="meter-labels"><span>too small</span><span>small</span><span>ideal</span><span>big</span><span>too big</span></div>
+    <table class="ideal">
+      <caption>Ideal for a ${(f.circ / 10).toFixed(1)} cm (${(f.circ / 25.4).toFixed(2)} in) wrist</caption>
+      <thead><tr><th scope="col"></th><th scope="col">Ideal</th><th scope="col">This watch</th></tr></thead>
+      <tbody>${f.rows.map((r) => `<tr class="${r.status}"><th scope="row">${r.label}</th><td>${r.idealText}</td><td><b>${fmt(r.value)}</b> <span class="mark">${mark[r.status]}</span></td></tr>`).join('')}</tbody>
+    </table>
     <ul>${f.notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
 }
 
@@ -193,7 +205,33 @@ for (const b of $$('[data-wrist]')) {
 const num = (el) => { const v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : null; };
 $('#dimWidth').addEventListener('change', (e) => { state.override.width = num(e.target); state.circTarget = null; updateAll(); });
 $('#dimThick').addEventListener('change', (e) => { state.override.thickness = num(e.target); state.circTarget = null; updateAll(); });
-$('#dimCirc').addEventListener('change', (e) => { state.circTarget = num(e.target); updateAll(); });
+// Wrist size stepper (circumference). Steps: 0.5 cm or 0.25 in.
+const stepMm = () => (state.unit === 'in' ? 6.35 : 5);
+const clampCirc = (c) => Math.min(260, Math.max(120, c));
+const nudge = (dir) => {
+  const c = state.circTarget ?? wristDims().circ;
+  state.circTarget = clampCirc(Math.round((c + dir * stepMm()) / stepMm()) * stepMm());
+  updateAll();
+};
+$('#sizeDown').addEventListener('click', () => nudge(-1));
+$('#sizeUp').addEventListener('click', () => nudge(1));
+$('#sizeValue').addEventListener('change', (e) => {
+  const v = num(e.target);
+  if (v) state.circTarget = clampCirc(v * (state.unit === 'in' ? 25.4 : 10));
+  updateAll();
+});
+for (const b of $$('[data-unit]')) {
+  b.addEventListener('click', () => {
+    state.unit = b.dataset.unit;
+    $$('[data-unit]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    try { localStorage.setItem('wtfmw-unit', state.unit); } catch {}
+    updateAll();
+  });
+}
+try {
+  const u = localStorage.getItem('wtfmw-unit');
+  if (u === 'in') $('[data-unit="in"]').click();
+} catch {}
 
 const sel = $('#watchSelect');
 sel.innerHTML = [...WATCHES, CUSTOM_DEFAULT].map((w) => `<option value="${w.id}">${w.name}</option>`).join('');
